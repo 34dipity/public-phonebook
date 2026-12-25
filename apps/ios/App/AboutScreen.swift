@@ -16,7 +16,7 @@ struct AboutScreen: View {
 
         section("無料で使えます")
         Text("プログラムも公開しています。")
-        if let url = URL(string: "https://github.com/P4suta/public-phonebook") {
+        if let url = URL(string: "https://github.com/34dipity/public-phonebook") {
           NavigationLink {
             SettingsLinkConfirmation(page: ExternalPage(url: url, destination: .sourceCode))
           } label: {

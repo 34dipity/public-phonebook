@@ -78,7 +78,7 @@ private struct WatchAboutScreen: View {
         Text("プログラムも公開しています。")
       }
       WatchExternalLink(
-        title: "プログラムを見る", destination: "https://github.com/P4suta/public-phonebook",
+        title: "プログラムを見る", destination: "https://github.com/34dipity/public-phonebook",
         message: "GitHubでプログラムを開きます。")
       Section("データの収集") {
         Text("ありません。")
