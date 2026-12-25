@@ -423,7 +423,12 @@ function listPage(
   } catch {
     throw new Error(incomplete);
   }
-  if (result.localName !== "ListBucketResult" || result.ownerDocument.doctype)
+  if (
+    result.localName !== "ListBucketResult" ||
+    result.ownerDocument.doctype ||
+    (result.namespaceURI !== null &&
+      result.namespaceURI !== "http://s3.amazonaws.com/doc/2006-03-01/")
+  )
     throw new Error(incomplete);
   function children(parent: Element, name: string): Element[] {
     return Array.from(parent.children).filter(
