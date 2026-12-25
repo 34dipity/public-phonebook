@@ -3,7 +3,7 @@ import {
   type ListedObject,
   r2ControlStore,
 } from "@public-phonebook/cloudflare/control-store";
-import { readHtmlTables } from "@public-phonebook/data/collection/read-tables";
+import * as sources from "@public-phonebook/data/collection/read-tables";
 
 const test: (name: string, body: () => void | Promise<void>) => unknown =
   process.env.VITEST
@@ -36,9 +36,9 @@ test("directory selectors skip inert template rows and preserve labeled records"
     <h2>Directory</h2><section><table><tr><th>Office<td>North<br>Wing</table></section>
     <table><tr><th>School<th>Phone<tr><td>A<td>1</table>
     <script>document.body.replaceChildren()</script>`;
-  assert.equal(readHtmlTables(page).length, 2);
+  assert.equal(sources.readHtmlTables(page).length, 2);
   const definitions = "table:has(tr > th + td):not(:has(tr > th + th))";
-  assert.deepEqual(readHtmlTables(page, definitions, "definition"), [
+  assert.deepEqual(sources.readHtmlTables(page, definitions, "definition"), [
     {
       name: "Directory",
       rows: [
@@ -47,8 +47,23 @@ test("directory selectors skip inert template rows and preserve labeled records"
       ],
     },
   ]);
-  assert.deepEqual(readHtmlTables(page, "table:has(tr > th + th)")[0]?.rows, [
-    ["School", "Phone"],
-    ["A", "1"],
+  assert.deepEqual(
+    sources.readHtmlTables(page, "table:has(tr > th + th)")[0]?.rows,
+    [
+      ["School", "Phone"],
+      ["A", "1"],
+    ],
+  );
+});
+
+test("collection and inspection share inert source links and image labels", () => {
+  assert.equal(typeof sources.readSourceLinks, "function");
+  const html = `<a href="/index.html"> Directory </a><a href="archive.xlsx"><img alt="Workbook"></a>
+    <a href=""></a><a>Incomplete</a><template><a href="unused">Hidden</a></template>
+    <a href="?a=1&amp;b=2">A <span>and</span> B</a>`;
+  assert.deepEqual(sources.readSourceLinks(html), [
+    { href: "/index.html", label: "Directory" },
+    { href: "archive.xlsx", label: "Workbook" },
+    { href: "?a=1&b=2", label: "A and B" },
   ]);
 });

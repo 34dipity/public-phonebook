@@ -104,6 +104,23 @@ function span(value: string | undefined, remaining: number): number {
   return number === 0 ? remaining : number;
 }
 
+export function readSourceLinks(
+  html: string,
+): readonly { readonly href: string; readonly label: string }[] {
+  const document = new JSDOM(html).window.document;
+  const links = [];
+  for (const link of document.querySelectorAll("a[href]")) {
+    const href = link.getAttribute("href");
+    if (!href) continue;
+    const label =
+      link.textContent.trim() ||
+      link.querySelector("img")?.getAttribute("alt") ||
+      "";
+    links.push({ href, label });
+  }
+  return links;
+}
+
 export function readHtmlTables(
   html: string,
   selector = "table",

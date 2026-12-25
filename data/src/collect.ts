@@ -7,11 +7,11 @@ import {
   decodeSourceText,
   readCsvTables,
   readHtmlTables,
+  readSourceLinks,
   readWorkbookTables,
 } from "@public-phonebook/data/collection/read-tables";
 import { collectDirectories } from "@public-phonebook/data/collection/run";
 import { selectCollectedSources } from "@public-phonebook/data/collection/select";
-import { load } from "cheerio";
 import * as v from "valibot";
 
 const commandArgumentOffset = 2;
@@ -102,21 +102,16 @@ if (command === "profile") {
   const artifact = await store.get(url);
   const bytes = await store.read(artifact);
   if (command === "links") {
-    const $ = load(decodeSourceText(bytes));
     const pattern = new RegExp(options.values.pattern ?? ".", "iu");
-    const links = $("a[href]")
-      .toArray()
-      .flatMap((node) => {
-        const href = $(node).attr("href");
-        if (!href) return [];
+    const links = readSourceLinks(decodeSourceText(bytes)).flatMap(
+      ({ href, label }) => {
         const target = new URL(href, artifact.resolvedUrl);
-        const label =
-          $(node).text().trim() || $(node).find("img").attr("alt") || "";
         return target.protocol === "https:" &&
           pattern.test(`${label} ${target.href}`)
           ? [{ label, url: target.href }]
           : [];
-      });
+      },
+    );
     console.info(JSON.stringify(links, null, jsonIndentation));
     process.exitCode = 0;
   } else {

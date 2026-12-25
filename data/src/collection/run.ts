@@ -10,7 +10,6 @@ import {
   type Source,
   SourceSchema,
 } from "@public-phonebook/directory/models";
-import { load } from "cheerio";
 import * as v from "valibot";
 import { type SourceArtifact as Artifact, ArtifactStore } from "./artifacts.ts";
 import { extractTables } from "./extract.ts";
@@ -24,6 +23,7 @@ import {
   decodeSourceText,
   readCsvTables,
   readHtmlTables,
+  readSourceLinks,
   readWorkbookTables,
 } from "./read-tables.ts";
 import {
@@ -69,14 +69,10 @@ async function discover(
   for (let depth = 0; depth < source.discovery.depth; depth += 1) {
     const next: Artifact[] = [];
     for (const page of frontier) {
-      const $ = load(decodeSourceText(await store.read(page)));
-      for (const node of $("a[href]").toArray()) {
-        const href = $(node).attr("href");
-        if (!href) continue;
+      const html = decodeSourceText(await store.read(page));
+      for (const { href, label } of readSourceLinks(html)) {
         const url = new URL(href, page.resolvedUrl);
         url.hash = "";
-        const label =
-          $(node).text().trim() || $(node).find("img").attr("alt") || "";
         if (
           url.protocol !== "https:" ||
           !pattern.test(`${label} ${decodeURI(url.href)}`) ||
