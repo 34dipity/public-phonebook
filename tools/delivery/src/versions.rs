@@ -56,6 +56,15 @@ struct Proposal {
 
 pub fn version_input(app: App, path: &str) -> Result<bool> {
     let classification = crate::repository::classify(path)?;
+    if matches!(
+        path,
+        "infrastructure/cloudflare/src/cloudflare-alerts.ts"
+            | "infrastructure/cloudflare/src/cloudflare-alerts-plan.ts"
+            | "infrastructure/cloudflare/src/uptime.ts"
+            | "infrastructure/cloudflare/src/uptime-plan.ts"
+    ) {
+        return Ok(false);
+    }
     let own = path.starts_with(&format!("apps/{}/", app.name()));
     let other = match app {
         App::Ios => ["tools/android-check/", "verification/android/"],
