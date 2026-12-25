@@ -21,7 +21,7 @@ impl Github for Provider {
     fn read(&mut self, arguments: &[String]) -> Result<String> {
         assert_eq!(
             arguments,
-            ["api", "repos/P4suta/public-phonebook/actions/runs/42"]
+            ["api", "repos/34dipity/public-phonebook/actions/runs/42"]
         );
         Ok(self.run.to_string())
     }
