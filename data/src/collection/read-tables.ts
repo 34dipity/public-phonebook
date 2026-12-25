@@ -1,5 +1,5 @@
-import { load } from "cheerio";
 import { parse } from "csv-parse/sync";
+import { JSDOM } from "jsdom";
 import * as v from "valibot";
 import { read, utils } from "xlsx";
 
@@ -109,15 +109,15 @@ export function readHtmlTables(
   selector = "table",
   layout: "table" | "definition" = "table",
 ): readonly SourceTable[] {
-  const $ = load(html);
-  $("br").replaceWith("\n");
-  return $(selector)
-    .toArray()
-    .map((table, tableIndex) => {
-      const elements = $(table)
-        .find("tr")
-        .toArray()
-        .filter((row) => $(row).closest("table").get(0) === table);
+  const document = new JSDOM(html).window.document;
+  for (const lineBreak of document.querySelectorAll("br"))
+    lineBreak.replaceWith("\n");
+  return Array.from(
+    document.querySelectorAll(selector),
+    (table, tableIndex): SourceTable => {
+      const elements = Array.from(table.querySelectorAll("tr")).filter(
+        (row) => row.closest("table") === table,
+      );
       if (elements.length > maximumTableRows)
         throw new Error("HTML table exceeds its row bounds");
       const rows: string[][] = [];
@@ -125,21 +125,23 @@ export function readHtmlTables(
         const row = rows[rowIndex] ?? [];
         rows[rowIndex] = row;
         let column = 0;
-        for (const cell of $(element).children("td, th").toArray()) {
+        for (const cell of element.querySelectorAll(
+          ":scope > td, :scope > th",
+        )) {
           while (row[column] !== undefined) column += 1;
           if (column >= maximumTableColumns)
             throw new Error("HTML table exceeds its column bounds");
           const width = span(
-            $(cell).attr("colspan"),
+            cell.getAttribute("colspan") ?? undefined,
             maximumTableColumns - column,
           );
           const remainingRows = elements.length - rowIndex;
-          const rowSpan = $(cell).attr("rowspan");
+          const rowSpan = cell.getAttribute("rowspan") ?? undefined;
           const height =
             rowSpan === "0"
               ? remainingRows
               : Math.min(span(rowSpan, maximumRowSpan), remainingRows);
-          const text = $(cell).text().replaceAll("\u00a0", " ").trim();
+          const text = cell.textContent.replaceAll("\u00a0", " ").trim();
           for (
             let nextRow = rowIndex;
             nextRow < rowIndex + height;
@@ -157,13 +159,23 @@ export function readHtmlTables(
         }
       }
       if (layout === "definition") {
-        let anchor = $(table);
         let heading = "";
-        while (!heading && anchor.length) {
-          heading = anchor.prevAll("h1, h2, h3, h4").first().text().trim();
-          anchor = anchor.parent();
+        for (
+          let anchor: Element | null = table;
+          anchor && !heading;
+          anchor = anchor.parentElement
+        ) {
+          for (
+            let sibling = anchor.previousElementSibling;
+            sibling;
+            sibling = sibling.previousElementSibling
+          ) {
+            if (!sibling.matches("h1, h2, h3, h4")) continue;
+            heading = sibling.textContent?.trim() ?? "";
+            break;
+          }
         }
-        heading ||= $(table).find("caption").first().text().trim();
+        heading ||= table.querySelector("caption")?.textContent.trim() ?? "";
         if (!heading)
           throw new Error("A directory record has no published heading");
         const fields = rows.filter((row) => row[0]?.trim());
@@ -177,9 +189,10 @@ export function readHtmlTables(
       }
       return {
         name:
-          $(table).find("caption").first().text().trim() ||
+          table.querySelector("caption")?.textContent.trim() ||
           `table-${tableIndex + 1}`,
         rows: rows.map((row) => Array.from(row, (cell) => cell ?? "")),
       };
-    });
+    },
+  );
 }
