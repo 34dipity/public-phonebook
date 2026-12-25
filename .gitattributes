@@ -1,2 +1,4 @@
 /package-lock.json linguist-generated
 /tools/*/Cargo.lock linguist-generated
+/apps/android/*/gradle.lockfile linguist-generated
+/apps/android/gradle/verification-metadata.xml linguist-generated
