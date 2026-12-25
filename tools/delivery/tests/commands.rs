@@ -50,8 +50,18 @@ fn actual_commands_refuse_invalid_store_numbers_and_source_versions() -> Result<
 #[cfg(unix)]
 #[test]
 fn android_keys_track_the_installed_compile_platform() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
     let repo = Repository::new()?;
-    std::os::unix::fs::symlink("/bin/echo", repo.root.join("apps/android/gradlew"))?;
+    let wrapper = "apps/android/gradlew";
+    repo.write(
+        wrapper,
+        "#!/bin/sh\n[ \"$1\" = --version ] || exit 1\necho Gradle\n",
+    )?;
+    std::fs::set_permissions(
+        repo.root.join(wrapper),
+        std::fs::Permissions::from_mode(0o700),
+    )?;
     let platform = "target/sdk/platforms/android-37.1/source.properties";
     repo.write(platform, "Pkg.Revision=1\n")?;
     repo.write("target/sdk/build-tools/36.0.0/source.properties", "36.0.0")?;
