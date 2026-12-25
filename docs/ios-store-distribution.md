@@ -87,7 +87,7 @@ Preserve them in the authorized owner archive before they expire.
 A missing original artifact or attempt record stops reconciliation rather than authorizing a replacement upload.
 The [delivery decision](adr/select-delivery-operations-independently-from-required-checks.md) records the changed retry contract and the counter's allocation assumptions.
 
-On 2026-11-12, [run 43196789927](https://github.com/P4suta/public-phonebook/actions/runs/43196789927) delivered 1.1.0, build 2001, from `872803dec2366a842dd34fe2722038568e328eca`.
+On 2026-11-12, [run 43196789927](https://github.com/34dipity/public-phonebook/actions/runs/43196789927) delivered 1.1.0, build 2001, from `872803dec2366a842dd34fe2722038568e328eca`.
 Unsigned and signed artifact attestations passed verification for that source and workflow.
 Apple reported the build as `VALID`.
 The owner installed the TestFlight update and confirmed saved data, search, details, sources, settings, portrait and landscape, and the back gesture.
@@ -143,7 +143,7 @@ The commands refuse empty values, unresolved Doppler references, and malformed e
 Reuse the existing API key, certificate, and profiles when valid.
 Don't create another identity to recover an interrupted upload.
 Configure each protected environment with its own `DOPPLER_IDENTITY_ID`, subject, and read-only access to its matching secret configuration.
-The signing subject is `repo:P4suta@42543015/public-phonebook@1438449191:environment:testflight-signing`.
+The signing subject is `repo:34dipity@42543015/public-phonebook@1438449191:environment:testflight-signing`.
 The upload subject ends in `environment:testflight-upload`.
 Restrict both environments to `main`, require the owner's review, and turn off administrator bypass.
 Run the dedicated read-only credential transport workflow before an independently authorized signing or upload rehearsal.

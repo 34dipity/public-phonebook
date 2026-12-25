@@ -210,7 +210,7 @@ Create an R2 API token that reads and writes only the `dial-control` bucket.
 Fill `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` in the Doppler `ci_data` config.
 
 Create a Doppler service account with read access to that config only.
-Give it a GitHub OIDC identity for the subject `repo:P4suta@42543015/public-phonebook@1438449191:environment:data`.
+Give it a GitHub OIDC identity for the subject `repo:34dipity@42543015/public-phonebook@1438449191:environment:data`.
 Store the identity's ID as the `DOPPLER_IDENTITY_ID` variable of the GitHub `data` environment.
 Start the workflow with `gh workflow run collect.yml --ref main`, or from the Actions page.
 
