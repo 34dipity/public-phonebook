@@ -78,7 +78,19 @@ The [Android runbook](android.md) covers installation, signatures, handset verif
 ## Account notifications
 
 [Worker sites](https://github.com/34dipity/worker-sites/blob/main/docs/import-existing-settings.md) tracks five Cloudflare notification policies in the `worker-account-alerts` workspace.
-Run `mise x -- just plan worker-account-alerts` from that repository.
+Before transferring control, stop local writes from earlier checkouts, turn off `operations.yml`, and withhold `operations-apply` approvals.
+Check GitHub Actions for queued, waiting, and running configuration jobs.
+Let active writes finish and confirm no job can still write.
+For an interrupted attempt, compare `configuration-preview` and the `configuration-effects` journal with a fresh read of the affected Cloudflare policies.
+If an artifact is missing or the outcome is uncertain, resolve the discrepancy before proceeding.
+Never retry an uncertain write.
+
+Keep app writes stopped during the transfer and after any app rollback.
+Keep the retired workflow off.
+Preserve the read credential in `ci_operations_preview` for Worker sites.
+Review all consumers and get approval before retiring write credentials.
+
+After removing the app workflow, run `mise x -- just plan worker-account-alerts` from Worker sites.
 Expect zero imports and no remote changes.
 If a filter, recipient, or policy state differs, pause and compare the live policy with the reviewed configuration.
 Keep notification recipients and state private.
