@@ -418,8 +418,6 @@ export const releaseEnvironments: readonly string[] = [
   "testflight-signing",
   "testflight-upload",
   "version-preparation",
-  "operations-preview",
-  "operations-apply",
 ];
 const publishingEnvironments: readonly string[] = [
   "data",
@@ -427,13 +425,11 @@ const publishingEnvironments: readonly string[] = [
   "production",
   "testflight-signing",
   "testflight-upload",
-  "operations-apply",
 ];
 export const publicationGroup = "publication-production";
 export function effectConcurrencyGroup(environment: string): string {
   if (environment === "testflight-signing") return "testflight-delivery";
   if (environment === "testflight-upload") return "testflight-upload";
-  if (environment === "operations-apply") return "configuration-production";
   return publicationGroup;
 }
 const mainBranchGuard = 'test "$GITHUB_REF" = refs/heads/main';

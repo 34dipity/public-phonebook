@@ -15,7 +15,7 @@ kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
 
 android {
     namespace = "page.dial.data"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     buildToolsVersion = "36.0.0"
     defaultConfig {
         minSdk = 29
@@ -47,7 +47,7 @@ dependencies {
     implementation("org.brotli:dec:0.1.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }

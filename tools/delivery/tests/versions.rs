@@ -96,6 +96,37 @@ fn root_generators_bump_apps_and_web_presentation_does_not() -> Result<()> {
 }
 
 #[test]
+fn historical_notification_paths_do_not_request_mobile_versions() -> Result<()> {
+    let repo = Repository::new()?;
+    for path in [
+        "infrastructure/cloudflare/src/cloudflare-alerts.ts",
+        "infrastructure/cloudflare/src/cloudflare-alerts-plan.ts",
+        "infrastructure/cloudflare/src/uptime.ts",
+        "infrastructure/cloudflare/src/uptime-plan.ts",
+        "infrastructure/cloudflare/src/uptime-helper.ts",
+    ] {
+        repo.write(path, "fixture\n")?;
+        repo.commit_as("fix: update provider adapter")?;
+    }
+    repo.write("infrastructure/cloudflare/src/uptime.ts", "changed\n")?;
+    repo.write("apps/ios/App/Search.swift", "fixture\n")?;
+    repo.commit_as("fix: update provider and iOS search")?;
+    for (app, mixed) in [(App::Ios, true), (App::Android, false)] {
+        let request = versions::request(&repo.root, app)?;
+        assert_eq!(
+            request
+                .commits
+                .iter()
+                .map(|commit| commit.include)
+                .collect::<Vec<_>>(),
+            [false, false, false, false, true, mixed],
+            "{app:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn merged_preparations_are_acknowledged_without_a_release_or_tag() -> Result<()> {
     let repo = Repository::new()?;
     repo.write("apps/ios/version.txt", "1.1.0\n")?;

@@ -45,13 +45,16 @@ fn unknown_inputs_require_selection_and_broader_verification() {
 }
 
 #[test]
-fn alerts_and_native_optimization_are_independent_operations() {
-    let ios = Plan::new(impact(Change::Ios), None);
-    assert_eq!(ios.targets, Targets::IOS);
-    let alerts = Plan::new(impact(Change::CloudflareAlerts), None);
-    assert_eq!(alerts.targets, Targets::CLOUDFLARE_ALERTS);
-    assert!(!alerts.checks.contains(Checks::IOS));
-    assert!(!alerts.checks.contains(Checks::ANDROID));
+fn delivery_accepts_only_product_targets_and_checks() {
+    for bits in 0..=u8::MAX {
+        assert_eq!(Targets::from_bits(bits).is_some(), bits & !0b111 == 0);
+        assert_eq!(Checks::from_bits(bits).is_some(), bits & !0b1_1111 == 0);
+        if let Some(targets) = Targets::from_bits(bits) {
+            let expected = if bits == 0 { Checks::NONE } else { Checks::ALL };
+            assert_eq!(Checks::for_targets(targets), expected);
+        }
+    }
+    assert_eq!(Plan::new(impact(Change::Ios), None).targets, Targets::IOS);
 }
 
 #[test]

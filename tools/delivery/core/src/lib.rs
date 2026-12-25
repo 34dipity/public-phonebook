@@ -11,10 +11,7 @@ impl Targets {
     pub const WORKER: Self = Self(1 << 0);
     pub const IOS: Self = Self(1 << 1);
     pub const ANDROID: Self = Self(1 << 2);
-    pub const CLOUDFLARE_ALERTS: Self = Self(1 << 3);
-    pub const MONITORS: Self = Self(1 << 4);
-    pub const PRODUCT: Self = Self(Self::WORKER.0 | Self::IOS.0 | Self::ANDROID.0);
-    pub const ALL: Self = Self(Self::PRODUCT.0 | Self::CLOUDFLARE_ALERTS.0 | Self::MONITORS.0);
+    pub const ALL: Self = Self(Self::WORKER.0 | Self::IOS.0 | Self::ANDROID.0);
 
     pub const fn from_bits(bits: u8) -> Option<Self> {
         if bits & !Self::ALL.0 == 0 {
@@ -44,10 +41,8 @@ impl Checks {
     pub const IOS: Self = Self(1 << 2);
     pub const ANDROID: Self = Self(1 << 3);
     pub const COMPATIBILITY: Self = Self(1 << 4);
-    pub const OPERATIONS: Self = Self(1 << 5);
-    pub const PRODUCT: Self =
+    pub const ALL: Self =
         Self(Self::FAST.0 | Self::WORKER.0 | Self::IOS.0 | Self::ANDROID.0 | Self::COMPATIBILITY.0);
-    pub const ALL: Self = Self(Self::PRODUCT.0 | Self::OPERATIONS.0);
 
     pub const fn from_bits(bits: u8) -> Option<Self> {
         if bits & !Self::ALL.0 == 0 {
@@ -67,20 +62,11 @@ impl Checks {
     }
 
     pub const fn for_targets(targets: Targets) -> Self {
-        let mut checks = Self::NONE;
-        if targets.contains(Targets::WORKER) {
-            checks = checks.union(Self::PRODUCT);
+        if targets.bits() == 0 {
+            Self::NONE
+        } else {
+            Self::ALL
         }
-        if targets.contains(Targets::IOS) {
-            checks = checks.union(Self::PRODUCT);
-        }
-        if targets.contains(Targets::ANDROID) {
-            checks = checks.union(Self::PRODUCT);
-        }
-        if targets.contains(Targets::CLOUDFLARE_ALERTS) || targets.contains(Targets::MONITORS) {
-            checks = checks.union(Self::FAST).union(Self::OPERATIONS);
-        }
-        checks
     }
 }
 
@@ -94,8 +80,6 @@ pub enum Change {
     Android,
     SharedSource,
     Dataset,
-    CloudflareAlerts,
-    Monitors,
     Automation,
     Documentation,
     Unknown,
@@ -131,7 +115,7 @@ pub const fn impact(change: Change) -> Impact {
             unresolved: false,
         },
         Change::ServerContract => Impact {
-            checks: Checks::PRODUCT,
+            checks: Checks::ALL,
             suggested: Targets::WORKER,
             unresolved: false,
         },
@@ -146,23 +130,13 @@ pub const fn impact(change: Change) -> Impact {
             unresolved: false,
         },
         Change::SharedSource => Impact {
-            checks: Checks::PRODUCT,
-            suggested: Targets::PRODUCT,
+            checks: Checks::ALL,
+            suggested: Targets::ALL,
             unresolved: false,
         },
         Change::Dataset => Impact {
             checks: Checks::for_targets(Targets::WORKER),
             suggested: Targets::WORKER,
-            unresolved: false,
-        },
-        Change::CloudflareAlerts => Impact {
-            checks: Checks::for_targets(Targets::CLOUDFLARE_ALERTS),
-            suggested: Targets::CLOUDFLARE_ALERTS,
-            unresolved: false,
-        },
-        Change::Monitors => Impact {
-            checks: Checks::for_targets(Targets::MONITORS),
-            suggested: Targets::MONITORS,
             unresolved: false,
         },
         Change::Automation => Impact {

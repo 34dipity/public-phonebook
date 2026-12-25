@@ -175,17 +175,17 @@ fn run(mut command: Command) -> Result<()> {
 fn gradle(root: &Path, arguments: &[&str]) -> Result<()> {
     let android_sdk = sdk()?;
     let platform =
-        fs::read_to_string(android_sdk.join("platforms/android-37.0/source.properties"))?;
+        fs::read_to_string(android_sdk.join("platforms/android-37.1/source.properties"))?;
     let build_tools = fs::read_to_string(android_sdk.join("build-tools/36.0.0/source.properties"))?;
     ensure!(
-        platform.lines().any(|line| line == "Pkg.Revision=2")
+        platform.lines().any(|line| line == "Pkg.Revision=1")
             && platform
                 .lines()
-                .any(|line| line == "AndroidVersion.ApiLevel=37.0")
+                .any(|line| line == "AndroidVersion.ApiLevel=37.1")
             && build_tools
                 .lines()
                 .any(|line| line == "Pkg.Revision=36.0.0"),
-        "Install Android SDK platform android-37.0 revision 2 and build-tools 36.0.0"
+        "Install Android SDK platform android-37.1 revision 1 and build-tools 36.0.0"
     );
     let mut command = gradle_command(root);
     command

@@ -20,11 +20,11 @@ Gradle reads app versions through its file and environment providers instead of 
 Kotlin and Compose Compiler both use version `2.4.10`.
 Production and test coroutines both use version `1.11.0`.
 
-The compile SDK is 37, and the target SDK is 36.
 The Android Gradle plugin uses its [built-in Kotlin integration](https://developer.android.com/build/migrate-to-built-in-kotlin).
 The [plugin compatibility matrix](https://developer.android.com/build/releases/agp-9-3-0-release-notes) governs Gradle and SDK compatibility.
-Install `platforms;android-37.0` revision 2 and `build-tools;36.0.0` with the Android SDK tools.
-The SDK platform package name includes `.0`.
+Install `platforms;android-37.1` revision 1 and `build-tools;36.0.0` with the Android SDK tools.
+The [Compose BOM](https://developer.android.com/develop/ui/compose/bom) selects libraries that require [compile SDK 37.1](https://developer.android.com/build).
+The app keeps `minSdk` at 29 and `targetSdk` at 36.
 Workflows install both packages through `.github/actions/android-sdk`, which calls `sdkmanager` under `ANDROID_HOME` because hosted runners keep it off `PATH`.
 Dependency locks and `apps/android/gradle/verification-metadata.xml` bind dependency versions and SHA-256 checksums.
 
@@ -183,7 +183,7 @@ The [generation decision](adr/activate-complete-android-directory-generations.md
 
 The test layers follow Android's [testing strategy guidance](https://developer.android.com/training/testing/fundamentals/strategies).
 Host checks exercise deterministic decisions and repository contracts before device tests exercise the platform runtime.
-Local Android tests pin [Robolectric 4.17](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.17).
+Local Android tests pin [Robolectric 4.18.1](https://github.com/robolectric/robolectric/releases/tag/robolectric-4.18.1).
 Generated cases use fixed seeds and fixed iteration counts.
 Tests compare transfer and copy decisions with `BigInteger` arithmetic, including signed 64-bit endpoints.
 All admitted word-count distributions, publication phases, validation flags, clock endpoints, JSON depth boundaries, and pagination snapshot combinations have explicit cases.
@@ -267,12 +267,12 @@ Manual TalkBack reading and handset-specific lock-screen behavior also need phys
 ## Signing and local distribution
 
 Initialize an upload identity once, or configure an existing identity before building.
-The initializer writes an encrypted PKCS12 store and non-secret `signing.json` under the owner's `~/.config/public-phonebook/android/` directory.
+The initializer writes an encrypted PKCS12 store and non-secret `signing.json` under your `~/.config/public-phonebook/android/` directory.
 The password lives in macOS Keychain under `page.dial.publicphonebook.upload-key`.
 Gradle prepares unsigned artifacts without signing credentials.
 The distribution command reads the password only after the candidate and required checks pass, then supplies it to the native signing tools.
 The repository contains neither the store nor its password.
-Back up the encrypted store through the owner's private backup process and keep the Keychain item.
+Back up the encrypted store through your private backup process and keep the Keychain item.
 
 ```console
 mise x -- just android-signing-init
@@ -324,13 +324,13 @@ The Data safety draft answers “No” for those categories.
 The native dependencies provide UI, local decoding, concurrency, and scheduled work.
 The app integrates no advertising or analytics SDK.
 Directory GET requests still expose ordinary connection metadata, including an IP address, to the delivery service.
-The owner must confirm Cloudflare logging, retention, processing, and any derived location or identifier use before finalizing the relevant Data safety answers.
+Confirm Cloudflare logging, retention, processing, and any derived location or identifier use before finalizing the relevant Data safety answers.
 An absence of analytics code doesn't establish an absence of service-side collection.
 The app uses HTTPS and has no account feature.
 External destinations receive a public facility number or address only after confirmation and operate under their own policies.
 Review the actual candidate and the delivery-service settings using the [Google Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en).
 
-Create the Play app only in the owner's developer account, choose its distribution countries and audience, and complete the content rating and app-access forms.
+Create the Play app in your developer account, choose its distribution countries and audience, and complete the content rating and app-access forms.
 Upload the signed AAB to internal testing first, compare the upload certificate fingerprint with the local manifest, and exercise the Play-delivered build on a physical device.
 Complete the privacy and Data safety review, attach the tested screenshots, and meet the account's testing requirements.
-Submit a production rollout only after separate owner authorization.
+Get separate approval before starting a production rollout.

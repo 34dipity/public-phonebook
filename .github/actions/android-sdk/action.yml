@@ -12,4 +12,4 @@ runs:
         validate-wrappers: "true"
     - name: Install the pinned Android SDK packages
       shell: bash
-      run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0"'
+      run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0"'

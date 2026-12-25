@@ -1,7 +1,6 @@
-use anyhow::{Result, ensure};
+use anyhow::Result;
 use clap::{Parser, Subcommand};
 use delivery::{
-    model::Digest,
     repository,
     runtime::{self, GithubCli},
 };
@@ -37,8 +36,6 @@ enum Action {
     Prove,
     /// Download an Android workflow's artifacts and verify their provenance.
     FetchAndroid { run: u64 },
-    /// Require an observed configuration identity to match its reviewed preview.
-    Admit { expected: String, observed: String },
     /// Prepare proposal history without tagging or publishing a release.
     VersionProposal {
         #[arg(value_enum)]
@@ -90,12 +87,6 @@ fn main() -> Result<()> {
             "{}",
             runtime::fetch_android(&root, &mut GithubCli, run)?.display()
         ),
-        Action::Admit { expected, observed } => {
-            ensure!(
-                Digest::try_from(expected)? == Digest::try_from(observed)?,
-                "Configuration changed after its reviewed preview; prepare another preview before applying"
-            );
-        }
         Action::VersionProposal { app } => delivery::versions::prepare(&root, &mut GithubCli, app)?,
         Action::PlatformKey { app, scope, output } => {
             let key = delivery::platforms::key(&root, app, scope)?;

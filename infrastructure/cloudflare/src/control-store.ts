@@ -20,7 +20,7 @@ import {
 import { httpStatus } from "@public-phonebook/directory/http-status";
 import { DigestSchema } from "@public-phonebook/directory/models";
 import { AwsClient } from "aws4fetch";
-import { load } from "cheerio";
+import { JSDOM } from "jsdom";
 import * as v from "valibot";
 
 export type RemoteEnvironment = "production";
@@ -415,30 +415,56 @@ function listPage(
   readonly objects: readonly ListedObject[];
   readonly next: string | null;
 } {
-  const $ = load(xml, { xml: true });
-  const result = $("ListBucketResult");
-  const truncated = result.children("IsTruncated").text();
-  const continuation = result.children("NextContinuationToken").text();
-  const count = result.children("KeyCount").text();
-  const objects = result
-    .children("Contents")
-    .map((_, node) => {
-      const key = $(node).children("Key").text();
-      const size = $(node).children("Size").text();
-      const bytes = Number(size);
-      if (!key || !/^\d+$/u.test(size) || !Number.isSafeInteger(bytes))
-        throw new Error(`Invalid object in R2 listing for ${bucket}`);
-      return { key, bytes };
-    })
-    .get();
+  const incomplete = `Incomplete R2 listing for ${bucket}`;
+  let result: Element;
+  try {
+    result = new JSDOM(xml, { contentType: "application/xml" }).window.document
+      .documentElement;
+  } catch {
+    throw new Error(incomplete);
+  }
   if (
-    result.length !== 1 ||
-    result.children("Name").text() !== bucket ||
+    result.localName !== "ListBucketResult" ||
+    result.ownerDocument.doctype ||
+    (result.namespaceURI !== null &&
+      result.namespaceURI !== "http://s3.amazonaws.com/doc/2006-03-01/")
+  )
+    throw new Error(incomplete);
+  function children(parent: Element, name: string): Element[] {
+    return Array.from(parent.children).filter(
+      (child) => child.localName === name,
+    );
+  }
+  function field(parent: Element, name: string): string {
+    const matches = children(parent, name);
+    const first = matches[0];
+    if (
+      matches.length > 1 ||
+      first?.childElementCount ||
+      (first && first.namespaceURI !== result.namespaceURI)
+    )
+      throw new Error(incomplete);
+    return first?.textContent ?? "";
+  }
+  const truncated = field(result, "IsTruncated");
+  const continuation = field(result, "NextContinuationToken");
+  const count = field(result, "KeyCount");
+  const objects = children(result, "Contents").map((node) => {
+    if (node.namespaceURI !== result.namespaceURI) throw new Error(incomplete);
+    const key = field(node, "Key");
+    const size = field(node, "Size");
+    const bytes = Number(size);
+    if (!key || !/^\d+$/u.test(size) || !Number.isSafeInteger(bytes))
+      throw new Error(`Invalid object in R2 listing for ${bucket}`);
+    return { key, bytes };
+  });
+  if (
+    field(result, "Name") !== bucket ||
     count !== String(objects.length) ||
     (truncated !== "false" && truncated !== "true") ||
     (truncated === "true") !== Boolean(continuation)
   )
-    throw new Error(`Incomplete R2 listing for ${bucket}`);
+    throw new Error(incomplete);
   return { objects, next: continuation || null };
 }
 
