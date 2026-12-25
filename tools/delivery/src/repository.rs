@@ -105,16 +105,6 @@ pub fn classify(path: &str) -> Result<Change> {
     {
         return Ok(Change::WorkerConfiguration);
     }
-    if path == "infrastructure/cloudflare/src/cloudflare-alerts.ts"
-        || path == "infrastructure/cloudflare/src/cloudflare-alerts-plan.ts"
-    {
-        return Ok(Change::CloudflareAlerts);
-    }
-    if path == "infrastructure/cloudflare/src/uptime.ts"
-        || path == "infrastructure/cloudflare/src/uptime-plan.ts"
-    {
-        return Ok(Change::Monitors);
-    }
     if inside(path, "sources") || inside(path, "data") {
         return Ok(Change::Dataset);
     }
@@ -153,7 +143,7 @@ pub fn current_version(root: &Path, target: &str) -> Result<Version> {
 mod tests {
     use super::*;
     #[test]
-    fn native_worker_and_account_configuration_paths_have_distinct_owners() -> Result<()> {
+    fn classifies_active_delivery_paths_and_rejects_retired_targets() -> Result<()> {
         for path in [
             "apps/web/src/ui/search.css",
             "apps/web/src/routes/index.tsx",
@@ -169,14 +159,14 @@ mod tests {
             classify("apps/android/app/src/main/Example.kt")?,
             Change::Android
         );
-        assert_eq!(
-            classify("infrastructure/cloudflare/src/cloudflare-alerts-plan.ts")?,
-            Change::CloudflareAlerts
-        );
-        assert_eq!(
-            classify("infrastructure/cloudflare/src/uptime-plan.ts")?,
-            Change::Monitors
-        );
+        for path in [
+            "infrastructure/cloudflare/src/cloudflare-alerts.ts",
+            "infrastructure/cloudflare/src/cloudflare-alerts-plan.ts",
+            "infrastructure/cloudflare/src/uptime.ts",
+            "infrastructure/cloudflare/src/uptime-plan.ts",
+        ] {
+            assert_eq!(classify(path)?, Change::Unknown);
+        }
         assert_eq!(
             classify("apps/web/src/server/api.ts")?,
             Change::ServerContract
