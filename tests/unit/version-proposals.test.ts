@@ -35,7 +35,7 @@ async function fixture(
     }),
   );
   const github = await GitHub.create({
-    owner: "P4suta",
+    owner: "34dipity",
     repo: "public-phonebook",
     defaultBranch: "main",
     token: "fixture-token",
