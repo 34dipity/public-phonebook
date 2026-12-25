@@ -70,7 +70,7 @@ jobs:
         with:
           app-id: ${{ vars.RELEASE_PLEASE_APP_ID }}
           private-key: ${{ steps.doppler.outputs.RELEASE_PLEASE_APP_PRIVATE_KEY }}
-          owner: P4suta
+          owner: ${{ github.repository_owner }}
           repositories: public-phonebook
           permission-contents: write
           permission-pull-requests: write
