@@ -34,16 +34,6 @@ fn actual_commands_refuse_invalid_store_numbers_and_source_versions() -> Result<
     }
     repo.write("apps/ios/version.txt", "1.0.0\n2.0.0\n")?;
     assert!(!invoke(&repo, &["version", "ios"])?.status.success());
-    assert!(
-        !invoke(&repo, &["admit", &"a".repeat(64), &"b".repeat(64)])?
-            .status
-            .success()
-    );
-    assert!(
-        invoke(&repo, &["admit", &"a".repeat(64), &"a".repeat(64)])?
-            .status
-            .success()
-    );
     Ok(())
 }
 
@@ -96,6 +86,7 @@ fn android_keys_track_the_installed_compile_platform() -> Result<()> {
 fn retired_publication_plans_are_not_cli_operations() -> Result<()> {
     let repo = Repository::new()?;
     for command in [
+        "admit",
         "plan",
         "verify",
         "dispatch",
