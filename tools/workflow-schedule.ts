@@ -598,8 +598,6 @@ export const scheduleSpecifications: Readonly<
       requires("version", ["context"]),
       requires("signing", ["context"]),
       requires("upload", ["context"]),
-      requires("preview", ["context"]),
-      requires("apply", ["context"]),
       {
         name: "credential transport selects only the requested role",
         holds: ({ inputs, results }) => {
@@ -607,8 +605,6 @@ export const scheduleSpecifications: Readonly<
             version: "version-preparation",
             signing: "testflight-signing",
             upload: "testflight-upload",
-            preview: "operations-preview",
-            apply: "operations-apply",
           };
           return Object.entries(roles).every(
             ([job, target]) => !ran(results[job]) || inputs.target === target,
@@ -626,42 +622,6 @@ export const scheduleSpecifications: Readonly<
         runs: ["context", "signing"],
       },
       { inputs: { target: "testflight-upload" }, runs: ["context", "upload"] },
-      {
-        inputs: { target: "operations-preview" },
-        runs: ["context", "preview"],
-      },
-      { inputs: { target: "operations-apply" }, runs: ["context", "apply"] },
-    ],
-  },
-  "operations.yml": {
-    properties: [
-      requires("preview", ["verify"]),
-      requires("apply", ["preview"]),
-      {
-        name: "only explicit apply operations can write configuration",
-        holds: ({ inputs, results }) =>
-          !ran(results.apply) ||
-          inputs.operation === "cloudflare-alerts-apply" ||
-          inputs.operation === "monitors-apply",
-      },
-    ],
-    promises: [
-      {
-        inputs: { operation: "cloudflare-alerts-preview" },
-        runs: ["verify", "preview"],
-      },
-      {
-        inputs: { operation: "monitors-preview" },
-        runs: ["verify", "preview"],
-      },
-      {
-        inputs: { operation: "cloudflare-alerts-apply" },
-        runs: ["verify", "preview", "apply"],
-      },
-      {
-        inputs: { operation: "monitors-apply" },
-        runs: ["verify", "preview", "apply"],
-      },
     ],
   },
   "recover.yml": {
