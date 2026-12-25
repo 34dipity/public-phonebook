@@ -90,6 +90,13 @@ function missingFrom(
   );
 }
 
+it("links the website to the program of the current account", async () => {
+  const pages = await sourceText(webSources, /\.tsx?$/u);
+  expect(pages.match(/https:\/\/github\.com\/[^"]+/gu)).toEqual([
+    "https://github.com/34dipity/public-phonebook",
+  ]);
+});
+
 describe("website copy", () => {
   it("summarizes app collection and links a concise policy with the required disclosures", async () => {
     const app = await readFile("apps/ios/App/AboutScreen.swift", "utf8");

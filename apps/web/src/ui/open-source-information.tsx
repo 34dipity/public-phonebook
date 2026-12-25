@@ -12,7 +12,7 @@ export function OpenSourceInformation(): ReactElement {
       <p className={css.body}>{uiCopy.openSource.description}</p>
       <div className={css.actions}>
         <LinkButton
-          href="https://github.com/P4suta/public-phonebook"
+          href="https://github.com/34dipity/public-phonebook"
           icon="external-link"
           destination="sourceCode"
         >

@@ -153,7 +153,7 @@ test("the about page explains free use and links the public source", async ({
   ).toBeVisible();
   await expect(
     information.getByRole("link", { name: /^プログラムを見る/u }),
-  ).toHaveAttribute("href", "https://github.com/P4suta/public-phonebook");
+  ).toHaveAttribute("href", "https://github.com/34dipity/public-phonebook");
 });
 
 test("each page action leads with its own icon", async ({ page, request }) => {
