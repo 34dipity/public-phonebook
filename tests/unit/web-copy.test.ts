@@ -103,11 +103,13 @@ it("links the apps to the program of the current account", async () => {
       "apps/ios/App/AboutScreen.swift",
       "apps/ios/Watch/PhonebookWatchApp.swift",
       "apps/android/app/src/main/kotlin/page/dial/publicphonebook/AboutScreen.kt",
+      "apps/android/app/src/androidTest/kotlin/page/dial/publicphonebook/DirectoryUiTest.kt",
     ].map(async (path) =>
       (await readFile(path, "utf8")).match(/https:\/\/github\.com\/[^"]+/gu),
     ),
   );
   expect(links).toEqual([
+    ["https://github.com/34dipity/public-phonebook"],
     ["https://github.com/34dipity/public-phonebook"],
     ["https://github.com/34dipity/public-phonebook"],
     ["https://github.com/34dipity/public-phonebook"],
