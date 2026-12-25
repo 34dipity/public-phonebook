@@ -70,7 +70,7 @@ private fun LazyListScope.openSourceInformation(external: (Intent, String) -> Un
         )
     }
     item {
-        val url = "https://github.com/P4suta/public-phonebook"
+        val url = "https://github.com/34dipity/public-phonebook"
         val confirmation = stringResource(R.string.source_code_confirmation, url)
         Action(R.string.source_code, R.drawable.ic_external) {
             external(Intent(Intent.ACTION_VIEW, url.toUri()), confirmation)

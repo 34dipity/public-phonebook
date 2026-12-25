@@ -15,6 +15,7 @@ import {
   candidateStages,
   convertLegacyJournal,
   encodeRecord,
+  evidenceSigners,
   journalRecord,
   journalWriter,
   loadRelease,
@@ -51,12 +52,12 @@ const journal: ReleaseJournal = {
 };
 const actions: RunProvenance = {
   kind: "github-actions",
-  repository: "P4suta/public-phonebook",
+  repository: "34dipity/public-phonebook",
   workflow: candidateSigner,
   runId: "123",
   runAttempt: 2,
   commit: "5".repeat(40),
-  actor: "P4suta",
+  actor: "34dipity",
 };
 
 let directory = "";
@@ -356,7 +357,7 @@ describe("candidate evidence", () => {
         provenance: {
           ...actions,
           workflow:
-            "P4suta/public-phonebook/.github/workflows/checks.yml@refs/heads/main",
+            "34dipity/public-phonebook/.github/workflows/checks.yml@refs/heads/main",
         },
       }),
     );
@@ -401,6 +402,13 @@ describe("candidate evidence", () => {
       { stage: "parity", decision: "different-manifest" },
     ]);
   });
+});
+
+it("accepts evidence only from the workflows of this repository", () => {
+  expect(evidenceSigners).toEqual([
+    "34dipity/public-phonebook/.github/workflows/candidate.yml@refs/heads/main",
+    "34dipity/public-phonebook/.github/workflows/release.yml@refs/heads/main",
+  ]);
 });
 
 it("serializes local builds and releases the lock for a later command", async () => {

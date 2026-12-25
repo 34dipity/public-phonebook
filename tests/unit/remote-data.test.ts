@@ -155,13 +155,13 @@ describe("remote data arguments", () => {
     expect(
       mayCreateBucket({
         kind: "github-actions",
-        repository: "P4suta/public-phonebook",
+        repository: "34dipity/public-phonebook",
         workflow:
-          "P4suta/public-phonebook/.github/workflows/release.yml@refs/heads/main",
+          "34dipity/public-phonebook/.github/workflows/release.yml@refs/heads/main",
         runId: "1",
         runAttempt: 1,
         commit: "a".repeat(40),
-        actor: "P4suta",
+        actor: "34dipity",
       }),
     ).toBe(false);
   });

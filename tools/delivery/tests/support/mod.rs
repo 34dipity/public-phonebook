@@ -24,7 +24,7 @@ impl Repository {
             "remote",
             "add",
             "origin",
-            "https://github.com/P4suta/public-phonebook.git",
+            "https://github.com/34dipity/public-phonebook.git",
         ])?;
         result.write("apps/ios/version.txt", "1.0.0\n")?;
         result.write("apps/android/version.txt", "1.0.0\n")?;

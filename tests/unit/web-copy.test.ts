@@ -90,6 +90,32 @@ function missingFrom(
   );
 }
 
+it("links the website to the program of the current account", async () => {
+  const pages = await sourceText(webSources, /\.tsx?$/u);
+  expect(pages.match(/https:\/\/github\.com\/[^"]+/gu)).toEqual([
+    "https://github.com/34dipity/public-phonebook",
+  ]);
+});
+
+it("links the apps to the program of the current account", async () => {
+  const links = await Promise.all(
+    [
+      "apps/ios/App/AboutScreen.swift",
+      "apps/ios/Watch/PhonebookWatchApp.swift",
+      "apps/android/app/src/main/kotlin/page/dial/publicphonebook/AboutScreen.kt",
+      "apps/android/app/src/androidTest/kotlin/page/dial/publicphonebook/DirectoryUiTest.kt",
+    ].map(async (path) =>
+      (await readFile(path, "utf8")).match(/https:\/\/github\.com\/[^"]+/gu),
+    ),
+  );
+  expect(links).toEqual([
+    ["https://github.com/34dipity/public-phonebook"],
+    ["https://github.com/34dipity/public-phonebook"],
+    ["https://github.com/34dipity/public-phonebook"],
+    ["https://github.com/34dipity/public-phonebook"],
+  ]);
+});
+
 describe("website copy", () => {
   it("summarizes app collection and links a concise policy with the required disclosures", async () => {
     const app = await readFile("apps/ios/App/AboutScreen.swift", "utf8");

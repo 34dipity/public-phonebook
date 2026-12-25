@@ -574,7 +574,7 @@ pub fn build(project: &Path, build_number: u32, prepared: bool) -> Result<()> {
     write_json(
         &destination.join("manifest.json"),
         &DistributionManifest {
-            repository: "P4suta/public-phonebook",
+            repository: delivery::model::REPOSITORY,
             source_commit: revision,
             working_tree_dirty: dirty,
             version,

@@ -318,7 +318,7 @@ test("external links keep isolated navigation without JavaScript", async ({
       [
         "/about",
         "プログラムを見る",
-        "https://github.com/P4suta/public-phonebook",
+        "https://github.com/34dipity/public-phonebook",
       ],
     ] as const) {
       await page.goto(path);

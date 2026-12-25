@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use std::fmt;
 
-pub const REPOSITORY: &str = "P4suta/public-phonebook";
+pub const REPOSITORY: &str = "34dipity/public-phonebook";
 pub const GITHUB_ORIGIN: &str = "https://github.com";
 const REVISION_BYTES: usize = 40;
 const DIGEST_BYTES: usize = 64;

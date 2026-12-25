@@ -24,7 +24,7 @@ const OUTPUT: &str = "target/ios/bundled-dataset";
 /// Holds each national dataset under its ready manifest's SHA-256, as `just data-fetch MANIFEST DIRECTORY` writes it.
 const CACHE: &str = "target/datasets";
 const ADMISSION_SCRATCH: &str = "target/ios/bundled-admission";
-const RELEASES: &str = "https://github.com/P4suta/public-phonebook/releases/download";
+const RELEASES: &str = "https://github.com/34dipity/public-phonebook/releases/download";
 pub(super) const ARCHIVE_FILE: &str = "directory.tsv.br";
 pub(super) const ENTRY_FILE: &str = "directory.json";
 const SEARCH_FILES: [&str; 3] = ["search-index.br", "search-ranking.br", "search.json"];
@@ -699,6 +699,14 @@ mod tests {
                     "url": format!("/api/datasets/{}/{}/{ARCHIVE_FILE}", declared.snapshot, declared.sha256)},
             ],
         })
+    }
+
+    #[test]
+    fn manifests_come_from_the_releases_of_the_current_account() {
+        assert_eq!(
+            RELEASES,
+            "https://github.com/34dipity/public-phonebook/releases/download"
+        );
     }
 
     #[test]

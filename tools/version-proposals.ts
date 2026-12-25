@@ -5,6 +5,10 @@ import * as v from "valibot";
 
 const revision = v.pipe(v.string(), v.regex(/^[0-9a-f]{40}$/u));
 const initialArgument = 2;
+export const proposalRepository = {
+  owner: "34dipity",
+  repo: "public-phonebook",
+};
 export const VersionRequestSchema = v.strictObject({
   format: v.literal(1),
   app: v.picklist(["ios", "android"]),
@@ -67,11 +71,7 @@ async function prepare(path: string): Promise<void> {
   const token = process.env.GH_TOKEN;
   if (!token)
     throw new Error("Version preparation requires its scoped GitHub App token");
-  const github = await GitHub.create({
-    token,
-    owner: "P4suta",
-    repo: "public-phonebook",
-  });
+  const github = await GitHub.create({ token, ...proposalRepository });
   const manifest = await versionManifest(github, request);
   const proposals = await manifest.createPullRequests();
   console.info(

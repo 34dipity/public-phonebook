@@ -33,7 +33,7 @@ export const environments = {
 >;
 
 export const releaseControl = {
-  repository: "P4suta/public-phonebook",
+  repository: "34dipity/public-phonebook",
   candidateWorkflow: ".github/workflows/candidate.yml",
   releaseWorkflow: "release.yml",
   releaseBranch: "main",

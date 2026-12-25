@@ -87,7 +87,7 @@ class DirectoryUiTest {
         capture("about")
         selectAction("プログラムを見る")
         rule
-            .onNodeWithText("https://github.com/P4suta/public-phonebook", substring = true)
+            .onNodeWithText("https://github.com/34dipity/public-phonebook", substring = true)
             .assertIsDisplayed()
         capture("source-code-confirmation")
         rule.onNodeWithText("キャンセル").performClick()

@@ -193,7 +193,7 @@ Record failures and incomplete attempts alongside passing observations.
 ### Distribution checks on 2026-11-12
 
 The owner installed TestFlight version 1.1.0, build 2001, on iPhone Air.
-The [protected delivery](https://github.com/P4suta/public-phonebook/actions/runs/43196789927) used source `872803dec2366a842dd34fe2722038568e328eca`.
+The [protected delivery](https://github.com/34dipity/public-phonebook/actions/runs/43196789927) used source `872803dec2366a842dd34fe2722038568e328eca`.
 With VoiceOver alone, the owner completed first launch, name and number search, query clearing, facility details, call cancellation, maps, sources, and settings.
 With Voice Control alone, the owner completed the same tasks and checked Show names and Show numbers.
 The owner reported successful operation for every requested task.

@@ -32,6 +32,13 @@ impl Github for Provider {
 }
 
 #[test]
+fn a_clone_of_the_current_account_is_accepted() -> Result<()> {
+    let repo = Repository::new()?;
+    assert!(versions::request(&repo.root, App::Ios).is_ok());
+    Ok(())
+}
+
+#[test]
 fn root_generators_bump_apps_and_web_presentation_does_not() -> Result<()> {
     let repo = Repository::new()?;
     let baseline = revision(&repo.root, "HEAD")?;
@@ -150,7 +157,7 @@ fn merged_preparations_are_acknowledged_without_a_release_or_tag() -> Result<()>
             "edit",
             "1",
             "--repo",
-            "P4suta/public-phonebook",
+            "34dipity/public-phonebook",
             "--remove-label",
             "version:ios:pending",
             "--add-label",
