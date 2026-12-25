@@ -47,6 +47,51 @@ fn actual_commands_refuse_invalid_store_numbers_and_source_versions() -> Result<
     Ok(())
 }
 
+#[cfg(unix)]
+#[test]
+fn android_keys_track_the_installed_compile_platform() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let repo = Repository::new()?;
+    let wrapper = "apps/android/gradlew";
+    repo.write(
+        wrapper,
+        "#!/bin/sh\n[ \"$1\" = --version ] || exit 1\necho Gradle\n",
+    )?;
+    std::fs::set_permissions(
+        repo.root.join(wrapper),
+        std::fs::Permissions::from_mode(0o700),
+    )?;
+    let platform = "target/sdk/platforms/android-37.1/source.properties";
+    repo.write(platform, "Pkg.Revision=1\n")?;
+    repo.write("target/sdk/build-tools/36.0.0/source.properties", "36.0.0")?;
+    let key = || -> Result<Vec<u8>> {
+        let output = Command::new(env!("CARGO_BIN_EXE_delivery"))
+            .arg("--root")
+            .arg(&repo.root)
+            .args(["platform-key", "android", "--scope", "check"])
+            .env("ANDROID_HOME", repo.root.join("target/sdk"))
+            .output()?;
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(output.stdout)
+    };
+    let obsolete = "target/sdk/platforms/android-37.0/source.properties";
+    repo.write(obsolete, "Pkg.Revision=2\n")?;
+    let initial = key()?;
+    repo.write(obsolete, "Pkg.Revision=3\n")?;
+    assert_eq!(key()?, initial);
+    repo.write(platform, "Pkg.Revision=2\n")?;
+    let updated = key()?;
+    assert_ne!(updated, initial);
+    std::fs::remove_file(repo.root.join(obsolete))?;
+    assert_eq!(key()?, updated);
+    Ok(())
+}
+
 #[test]
 fn retired_publication_plans_are_not_cli_operations() -> Result<()> {
     let repo = Repository::new()?;

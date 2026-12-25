@@ -206,7 +206,7 @@ pub fn inputs(root: &Path, app: App, scope: Scope) -> Result<PlatformInputs> {
                 .or_else(|| env::var_os("ANDROID_SDK_ROOT"))
                 .context("Set ANDROID_HOME for platform evidence")?;
             for relative in [
-                "platforms/android-37.0/source.properties",
+                "platforms/android-37.1/source.properties",
                 "build-tools/36.0.0/source.properties",
             ] {
                 environment.insert(
