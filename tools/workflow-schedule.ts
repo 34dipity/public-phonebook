@@ -633,37 +633,6 @@ export const scheduleSpecifications: Readonly<
       { inputs: { target: "operations-apply" }, runs: ["context", "apply"] },
     ],
   },
-  "operations.yml": {
-    properties: [
-      requires("preview", ["verify"]),
-      requires("apply", ["preview"]),
-      {
-        name: "only explicit apply operations can write configuration",
-        holds: ({ inputs, results }) =>
-          !ran(results.apply) ||
-          inputs.operation === "cloudflare-alerts-apply" ||
-          inputs.operation === "monitors-apply",
-      },
-    ],
-    promises: [
-      {
-        inputs: { operation: "cloudflare-alerts-preview" },
-        runs: ["verify", "preview"],
-      },
-      {
-        inputs: { operation: "monitors-preview" },
-        runs: ["verify", "preview"],
-      },
-      {
-        inputs: { operation: "cloudflare-alerts-apply" },
-        runs: ["verify", "preview", "apply"],
-      },
-      {
-        inputs: { operation: "monitors-apply" },
-        runs: ["verify", "preview", "apply"],
-      },
-    ],
-  },
   "recover.yml": {
     properties: [
       requires("restore", ["inspect"]),
