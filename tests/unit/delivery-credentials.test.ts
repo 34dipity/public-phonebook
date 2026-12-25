@@ -47,3 +47,15 @@ test("the app requests credentials only for active delivery operations", async (
     ["context", "version", "signing", "upload"],
   );
 });
+
+test("delivery scripts omit notification and monitor clients", async () => {
+  const retired =
+    /(?:["']alerting["'],\s*["']policies["']|alerting\/v3\/policies|incidents\.betterstack\.com|BETTER_STACK_|CLOUDFLARE_ALERT_EMAIL)/u;
+  for (const directory of ["tools", "infrastructure/cloudflare/src"]) {
+    for (const name of await readdir(directory)) {
+      if (!name.endsWith(".ts")) continue;
+      const file = `${directory}/${name}`;
+      assert.doesNotMatch(await readFile(file, "utf8"), retired, file);
+    }
+  }
+});
