@@ -42,7 +42,7 @@
     "@vanilla-extract/css": "1.21.3",
     "csv-stringify": "6.9.0",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.16",
+    "hono": "4.13.28",
     "libphonenumber-js": "1.13.15",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -63,7 +63,6 @@
     "@vitejs/plugin-react": "6.2.1",
     "aws4fetch": "1.0.20",
     "cf": "1.0.0-beta.28",
-    "cheerio": "1.2.0",
     "csv-parse": "7.0.3",
     "dependency-cruiser": "18.7.2",
     "fast-check": "4.10.2",
@@ -75,19 +74,28 @@
     "oxlint-tsgolint": "7.0.2006",
     "pdfjs-dist": "6.5.438",
     "proper-lockfile": "4.1.2",
-    "release-please": "17.11.2",
+    "release-please": "17.13.1",
     "typescript": "7.0.2",
-    "vite": "8.3.6",
+    "vite": "8.4.6",
     "vitest": "5.1.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yaml": "2.9.1"
   },
   "overrides": {
+    "@cloudflare/vite-plugin": {
+      "ws": "8.23.4"
+    },
     "@google-automations/git-file-utils": {
-      "minimatch": "11.0.5"
+      "minimatch": "11.0.23"
     },
     "@ts-morph/common": {
-      "minimatch": "11.0.5"
+      "minimatch": "11.0.23"
+    },
+    "@vanilla-extract/css": {
+      "css-what": "8.1.0"
+    },
+    "miniflare": {
+      "ws": "8.23.4"
     }
   },
   "allowScripts": {
