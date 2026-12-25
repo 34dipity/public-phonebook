@@ -44,11 +44,11 @@ fn source_requirements(revision: &str) -> [(&str, &str); 6] {
     [
         ("GITHUB_ACTIONS", "true"),
         ("GITHUB_EVENT_NAME", "workflow_dispatch"),
-        ("GITHUB_REPOSITORY", "P4suta/public-phonebook"),
+        ("GITHUB_REPOSITORY", "34dipity/public-phonebook"),
         ("GITHUB_REF", "refs/heads/main"),
         (
             "GITHUB_WORKFLOW_REF",
-            "P4suta/public-phonebook/.github/workflows/ios.yml@refs/heads/main",
+            "34dipity/public-phonebook/.github/workflows/ios.yml@refs/heads/main",
         ),
         ("GITHUB_SHA", revision),
     ]
@@ -1328,7 +1328,7 @@ mod tests {
     }
 
     #[test]
-    fn ci_source_requires_the_dispatched_main_workflow_at_the_checked_revision() -> Result<()> {
+    fn ci_source_requires_the_dispatched_main_workflow_at_the_checked_revision() {
         let revision = "a".repeat(40);
         let environment = BTreeMap::from([
             ("GITHUB_ACTIONS".to_owned(), "true".to_owned()),
@@ -1338,16 +1338,16 @@ mod tests {
             ),
             (
                 "GITHUB_REPOSITORY".to_owned(),
-                "P4suta/public-phonebook".to_owned(),
+                "34dipity/public-phonebook".to_owned(),
             ),
             ("GITHUB_REF".to_owned(), "refs/heads/main".to_owned()),
             (
                 "GITHUB_WORKFLOW_REF".to_owned(),
-                "P4suta/public-phonebook/.github/workflows/ios.yml@refs/heads/main".to_owned(),
+                "34dipity/public-phonebook/.github/workflows/ios.yml@refs/heads/main".to_owned(),
             ),
             ("GITHUB_SHA".to_owned(), revision.clone()),
         ]);
-        admit_ci_source(&environment, &revision)?;
+        assert!(admit_ci_source(&environment, &revision).is_ok());
         for name in environment.keys() {
             let mut missing = environment.clone();
             missing.remove(name);
@@ -1363,7 +1363,6 @@ mod tests {
             );
         }
         assert!(admit_ci_source(&environment, &"b".repeat(40)).is_err());
-        Ok(())
     }
 
     #[test]
