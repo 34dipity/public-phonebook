@@ -42,7 +42,10 @@ Public response checks confirm compatible website and dataset responses at the c
 The deployment workflow leaves `DIAL_PUBLIC_VERSION` unset, so the checks don't identify the Worker version serving each response.
 Exact version checks require `DIAL_PUBLIC_VERSION` and `DIAL_PUBLIC_VERSION_MODE=required`.
 
-Create or change a domain connection through [Cloudflare's Custom Domain settings](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#set-up-a-custom-domain-in-the-dashboard) as a separate infrastructure operation.
+Terraform tracks the [existing connection](https://github.com/34dipity/worker-sites/blob/main/catalog/public-phonebook.json).
+Before and after an approved publication, follow the [infrastructure guide](https://github.com/34dipity/worker-sites/blob/main/docs/import-existing-settings.md) and run `mise x -- just plan worker-site-public-phonebook` in `worker-sites`.
+Expect an empty plan.
+Investigate any difference before changing the connection.
 Domain changes need [zone permissions](https://developers.cloudflare.com/workers/authorization/workers/#routes-and-custom-domains), and Custom Domains lack per-Worker role support.
 The deployment token receives no zone permissions.
 An account rebuilt from scratch needs the domain connection before the first public response check can pass.

@@ -75,23 +75,15 @@ Gradle Wrapper builds without signing credentials.
 Native signing tools read credentials after candidate validation.
 The [Android runbook](android.md) covers installation, signatures, handset verification, and store submission.
 
-## Configuration preview and apply
+## Account notifications
 
-```sh
-gh workflow run operations.yml --ref main -f operation=cloudflare-alerts-preview
-gh workflow run operations.yml --ref main -f operation=cloudflare-alerts-apply
-```
-
-Use `monitors-preview` and `monitors-apply` to manage uptime checks.
-The preview reads provider configuration with read-only credentials.
-An apply operation preserves its own preview before waiting for the `operations-apply` environment approval.
-Inspect the preview artifact before approving the write job.
-The adapter reads the provider again, refuses changed managed settings, and leaves unmanaged resources untouched.
-
-The effects journal records an uncertain outcome before each external write and verifies acknowledged effects through readback.
-An interrupted or ambiguous write doesn't replay automatically.
-Inspect the provider and the `configuration-effects` artifact before starting a fresh operation.
-An apply job refuses workflow attempt two or later.
+[Worker sites](https://github.com/34dipity/worker-sites/blob/main/docs/import-existing-settings.md) tracks five Cloudflare notification policies in the `worker-account-alerts` workspace.
+Run `mise x -- just plan worker-account-alerts` from that repository.
+Expect zero imports and no remote changes.
+If a filter, recipient, or policy state differs, pause and compare the live policy with the reviewed configuration.
+Keep notification recipients and state private.
+The app no longer uses Better Stack.
+The [infrastructure decision](adr/manage-account-notifications-outside-app-delivery.md) covers the change in responsibility.
 
 ## Verification and privacy
 
@@ -103,7 +95,7 @@ Native result reuse requires identical declared inputs, tools, commands, and exe
 
 Build outputs and bounded QA artifacts describe contributor operations and fixture runs.
 The service doesn't collect user search terms, incoming numbers, diagnostic logs, or usage analytics.
-Preserve private distribution artifacts in the owner's authorized archive before GitHub retention expires.
+Preserve private distribution artifacts in your authorized archive before GitHub retention expires.
 An expired artifact doesn't permit rebuilding under an already attempted store identity.
 
 The [workflow decision](adr/deploy-tested-worker-builds-through-github-actions.md) records the replacement of project-specific publication coordination.
