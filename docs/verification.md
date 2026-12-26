@@ -71,6 +71,8 @@ The command builds the website and Worker, checks the Rust workspaces and genera
 The browser fixture needs no production credentials or national archive.
 Its cases cover search, Japanese composition, startup, details, source links, confirmation, privacy, accessibility, and layout.
 The bundle budget limits the compressed Worker to 1 MiB and the search Worker script to 72 KiB.
+The largest browser script can contain up to 500,000 bytes before compression.
+The check counts JavaScript files in the client assets and excludes source maps.
 
 Miniflare tests execute the real API and database adapter with native D1.
 They cover keyset traversal, independent category continuation, bound SQL values, snapshots, cache separation, and malformed responses.
