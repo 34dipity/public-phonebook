@@ -32,3 +32,18 @@ test("performance measurements hash the single search script in the web preview"
     await rm(root, { recursive: true });
   }
 });
+
+test("Chromium performance runs trust the preview key without ignoring other errors", async () => {
+  const { performanceTls } = await import("../../tools/search-performance.ts");
+  const { loopbackCertificate } = await import("../../tools/loopback-tls.ts");
+  assert.equal(typeof performanceTls, "function");
+  const { spki } = loopbackCertificate();
+  assert.deepEqual(performanceTls("chromium", spki), {
+    args: [`--ignore-certificate-errors-spki-list=${spki}`],
+    ignoreHTTPSErrors: false,
+  });
+  assert.throws(() => performanceTls("chromium", ""));
+  assert.deepEqual(performanceTls("webkit", spki), {
+    ignoreHTTPSErrors: true,
+  });
+});

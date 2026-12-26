@@ -40,6 +40,7 @@ import {
   serveBuiltWorker,
 } from "./built-worker-server.ts";
 import { developmentHost } from "./local-data.ts";
+import { chromiumPreviewArgs, loopbackCertificate } from "./loopback-tls.ts";
 import { prepareMeter, requireCommand } from "./process.ts";
 import { parityQueries } from "./search-parity.ts";
 
@@ -1165,6 +1166,15 @@ function decodedIndexHeapBytes(
   return after - before;
 }
 
+export function performanceTls(
+  engine: string,
+  spki: string,
+): { args?: string[]; ignoreHTTPSErrors: boolean } {
+  return engine === "chromium"
+    ? { args: chromiumPreviewArgs(spki), ignoreHTTPSErrors: false }
+    : { ignoreHTTPSErrors: true };
+}
+
 export async function searchWorkerDigest(root = "."): Promise<string> {
   const assets = join(root, builtWorkerDirectory, "assets", "assets");
   const [workerScript, ...extraWorkers] = (await readdir(assets)).filter(
@@ -1273,8 +1283,10 @@ async function main(): Promise<void> {
     ...(contract ? ["--local-forgiving-search"] : []),
   ]);
   const workerScriptSha256 = await searchWorkerDigest();
+  const tls = loopbackCertificate();
   const runtime = await serveBuiltWorker({
     port,
+    tls,
     state: values.state ?? defaultState,
   });
   const origin = `https://${developmentHost}:${port}`;
@@ -1296,7 +1308,7 @@ async function main(): Promise<void> {
           {
             ...profile.device,
             baseURL: origin,
-            ignoreHTTPSErrors: true,
+            ...performanceTls(profile.engine.name(), tls.spki),
             ...(processTools && profile.engine.name() === "webkit"
               ? { executablePath: join(processTools, "browser-launch") }
               : {}),
