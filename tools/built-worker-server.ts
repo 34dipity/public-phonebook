@@ -1,12 +1,14 @@
 import { readdir, readFile } from "node:fs/promises";
-import { extname, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { Miniflare } from "miniflare";
 import * as v from "valibot";
 import { requireBuildBudget } from "./build-budget.ts";
 import { developmentHost, developmentPort } from "./local-data.ts";
+import { checkLoopbackDataset, loopbackCertificate } from "./loopback-tls.ts";
+import { builtWorkerConfig } from "./worker-settings.ts";
 
-const buildOutput = "apps/web/.cloudflare/output/v0/workers/default";
+export const builtWorkerDirectory = dirname(builtWorkerConfig);
 const defaultState = ".local/state";
 const persistenceVersion = "v3";
 const commandArgumentOffset = 2;
@@ -87,7 +89,7 @@ export async function serveBuiltWorker(options: {
   readonly state: string;
   readonly tls?: { readonly key: string; readonly cert: string };
 }): Promise<Miniflare> {
-  const root = resolve(buildOutput);
+  const root = resolve(builtWorkerDirectory);
   const decoded: unknown = JSON.parse(
     await readFile(join(root, "worker.config.json"), "utf8"),
   );
@@ -136,6 +138,7 @@ if (import.meta.main) {
     args: process.argv.slice(commandArgumentOffset),
     options: {
       port: { type: "string" },
+      "browser-test": { type: "boolean", default: false },
       "local-forgiving-search": { type: "boolean", default: false },
     },
     strict: true,
@@ -145,18 +148,26 @@ if (import.meta.main) {
   if (values["local-forgiving-search"]) {
     const worker = v.parse(
       BuiltWorkerSchema,
-      JSON.parse(
-        await readFile(join(buildOutput, "worker.config.json"), "utf8"),
-      ),
+      JSON.parse(await readFile(builtWorkerConfig, "utf8")),
     );
     const environment = worker.env.APP_ENV;
     if (environment?.type !== "text" || environment.value !== "development")
       throw new Error("Local forgiving search requires development mode");
   } else await requireBuildBudget();
-  const runtime = await serveBuiltWorker({ port, state });
+  const tls = values["browser-test"] ? loopbackCertificate() : undefined;
+  const runtime = await serveBuiltWorker({ port, state, ...(tls && { tls }) });
+  if (tls) {
+    try {
+      await checkLoopbackDataset(port, tls.cert);
+    } catch (error) {
+      await runtime.dispose();
+      throw error;
+    }
+  }
   console.info(
     JSON.stringify({
       operation: "preview.ready",
+      spki: tls?.spki,
       origin: `https://${developmentHost}:${port}`,
       state,
     }),

@@ -35,8 +35,12 @@ import {
 } from "@public-phonebook/directory/search-index";
 import { decodeRankingArtifact } from "@public-phonebook/directory/search-ranking-artifact";
 import * as v from "valibot";
-import { serveBuiltWorker } from "./built-worker-server.ts";
+import {
+  builtWorkerDirectory,
+  serveBuiltWorker,
+} from "./built-worker-server.ts";
 import { developmentHost } from "./local-data.ts";
+import { chromiumPreviewArgs, loopbackCertificate } from "./loopback-tls.ts";
 import { prepareMeter, requireCommand } from "./process.ts";
 import { parityQueries } from "./search-parity.ts";
 
@@ -1162,6 +1166,25 @@ function decodedIndexHeapBytes(
   return after - before;
 }
 
+export function performanceTls(
+  engine: string,
+  spki: string,
+): { args?: string[]; ignoreHTTPSErrors: boolean } {
+  return engine === "chromium"
+    ? { args: chromiumPreviewArgs(spki), ignoreHTTPSErrors: false }
+    : { ignoreHTTPSErrors: true };
+}
+
+export async function searchWorkerDigest(root = "."): Promise<string> {
+  const assets = join(root, builtWorkerDirectory, "assets", "assets");
+  const [workerScript, ...extraWorkers] = (await readdir(assets)).filter(
+    (file) => /^local-search-worker-[\w-]+\.js$/u.test(file),
+  );
+  if (!workerScript || extraWorkers.length)
+    throw new Error("Expected one built search Worker");
+  return fileDigest(join(assets, workerScript));
+}
+
 async function main(): Promise<void> {
   const { positionals, values } = parseArgs({
     args: process.argv.slice(commandArgumentOffset),
@@ -1259,17 +1282,14 @@ async function main(): Promise<void> {
     "development",
     ...(contract ? ["--local-forgiving-search"] : []),
   ]);
+  const workerScriptSha256 = await searchWorkerDigest();
+  const tls = loopbackCertificate();
   const runtime = await serveBuiltWorker({
     port,
+    tls,
     state: values.state ?? defaultState,
   });
   const origin = `https://${developmentHost}:${port}`;
-  const assets = ".cloudflare/output/v0/workers/default/assets/assets";
-  const [workerScript, ...extraWorkers] = (await readdir(assets)).filter(
-    (file) => /^local-search-worker-[\w-]+\.js$/u.test(file),
-  );
-  if (!workerScript || extraWorkers.length)
-    throw new Error("Expected one built search Worker");
   const artifactPaths = [
     `/api/search-index/${manifest.snapshot}/${manifest.searchIndex.sha256}`,
     ...(manifest.searchRanking
@@ -1288,7 +1308,7 @@ async function main(): Promise<void> {
           {
             ...profile.device,
             baseURL: origin,
-            ignoreHTTPSErrors: true,
+            ...performanceTls(profile.engine.name(), tls.spki),
             ...(processTools && profile.engine.name() === "webkit"
               ? { executablePath: join(processTools, "browser-launch") }
               : {}),
@@ -1324,7 +1344,7 @@ async function main(): Promise<void> {
     const report = {
       operation: "search-performance",
       snapshot: manifest.snapshot,
-      workerScriptSha256: await fileDigest(join(assets, workerScript)),
+      workerScriptSha256,
       measurementSourceSha256: await fileDigest("tools/search-performance.ts"),
       indexBytes: {
         compressed: manifest.searchIndex.bytes,

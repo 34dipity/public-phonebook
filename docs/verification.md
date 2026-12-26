@@ -79,7 +79,11 @@ They cover keyset traversal, independent category continuation, bound SQL values
 A workerd test checks raw Brotli bytes to detect double encoding.
 The maintained preview server uses Miniflare's HTTPS socket because Vite's Node response relay can decode Brotli while preserving the encoded length.
 WebKit requires HTTPS for Brotli negotiation.
-Loopback browser contexts trust the fixture certificate.
+Each local browser suite starts its own Worker with a one-day certificate for `127.0.0.1`.
+The preview checks the certificate and requires HTTP 200 from `/api/datasets` before signaling readiness.
+Playwright passes the public key fingerprint from the readiness message to Chromium to avoid TLS retries.
+The performance runner passes the fingerprint to Chromium and records the hash of the search script in the same Worker build.
+Neither command installs a system certificate.
 The production Content Security Policy remains enabled during browser checks.
 
 Browser tests require local search to stop sending queries after index activation and to keep searching offline.
