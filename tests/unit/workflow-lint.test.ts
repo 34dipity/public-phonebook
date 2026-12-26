@@ -21,3 +21,13 @@ test("the offline workflow check exposes failures in the runner probe", () => {
   assert.equal(rejected.status, 1);
   assert.match(rejected.stdout + rejected.stderr, /pipeline-without-pipefail/u);
 });
+
+test("iOS receipts track the active workflow lint configuration", async () => {
+  const { stageInputs, stageReads } = await import(
+    "../../tools/stage-inputs.ts"
+  );
+  for (const stage of [stageInputs["ios-prove"], stageInputs["ios-check"]]) {
+    assert.equal(stageReads(stage, ".github/arbitre.yaml"), true);
+    assert.equal(stageReads(stage, ".github/actionlint.yaml"), false);
+  }
+});
