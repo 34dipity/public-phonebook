@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
+import { get } from "node:https";
 
 interface LoopbackCertificate {
   readonly key: string;
@@ -43,4 +44,25 @@ export function loopbackCertificate(): LoopbackCertificate {
   });
   const spki = createHash("sha256").update(der).digest("base64");
   return { key, cert, spki };
+}
+
+export function checkLoopbackDataset(
+  port: number,
+  cert: string,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = get(
+      `https://127.0.0.1:${port}/api/datasets`,
+      { ca: cert, agent: false, rejectUnauthorized: true },
+      (response) => {
+        response.resume();
+        if (response.statusCode === 200) resolve();
+        else
+          reject(
+            new Error(`Dataset probe returned HTTP ${response.statusCode}`),
+          );
+      },
+    );
+    request.once("error", reject);
+  });
 }

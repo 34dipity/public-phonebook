@@ -5,6 +5,7 @@ import { Miniflare } from "miniflare";
 import * as v from "valibot";
 import { requireBuildBudget } from "./build-budget.ts";
 import { developmentHost, developmentPort } from "./local-data.ts";
+import { checkLoopbackDataset, loopbackCertificate } from "./loopback-tls.ts";
 
 const buildOutput = "apps/web/.cloudflare/output/v0/workers/default";
 const defaultState = ".local/state";
@@ -136,6 +137,7 @@ if (import.meta.main) {
     args: process.argv.slice(commandArgumentOffset),
     options: {
       port: { type: "string" },
+      "browser-test": { type: "boolean", default: false },
       "local-forgiving-search": { type: "boolean", default: false },
     },
     strict: true,
@@ -153,10 +155,20 @@ if (import.meta.main) {
     if (environment?.type !== "text" || environment.value !== "development")
       throw new Error("Local forgiving search requires development mode");
   } else await requireBuildBudget();
-  const runtime = await serveBuiltWorker({ port, state });
+  const tls = values["browser-test"] ? loopbackCertificate() : undefined;
+  const runtime = await serveBuiltWorker({ port, state, ...(tls && { tls }) });
+  if (tls) {
+    try {
+      await checkLoopbackDataset(port, tls.cert);
+    } catch (error) {
+      await runtime.dispose();
+      throw error;
+    }
+  }
   console.info(
     JSON.stringify({
       operation: "preview.ready",
+      spki: tls?.spki,
       origin: `https://${developmentHost}:${port}`,
       state,
     }),

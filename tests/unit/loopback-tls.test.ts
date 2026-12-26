@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash, createPrivateKey, X509Certificate } from "node:crypto";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
+import { createServer } from "node:https";
 
 const test: (name: string, body: () => void | Promise<void>) => unknown =
   process.env.VITEST
@@ -26,4 +28,33 @@ test("each Worker preview has a distinct loopback certificate and public key", a
     createHash("sha256").update(publicKey).digest("base64"),
   );
   assert.notEqual(first.spki, second.spki);
+});
+
+test("preview readiness requires the matching certificate and an available dataset", async () => {
+  const { loopbackCertificate, checkLoopbackDataset } = await import(
+    "../../tools/loopback-tls.ts"
+  );
+  assert.equal(typeof checkLoopbackDataset, "function");
+  const identity = loopbackCertificate();
+  let status = 200;
+  const server = createServer(identity, (request, response) => {
+    response.writeHead(request.url === "/api/datasets" ? status : 404).end();
+  });
+  server.listen(0, "127.0.0.1");
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    await checkLoopbackDataset(address.port, identity.cert);
+    await assert.rejects(
+      checkLoopbackDataset(address.port, loopbackCertificate().cert),
+    );
+    status = 503;
+    await assert.rejects(
+      checkLoopbackDataset(address.port, identity.cert),
+      /503/,
+    );
+  } finally {
+    server.close();
+  }
 });
