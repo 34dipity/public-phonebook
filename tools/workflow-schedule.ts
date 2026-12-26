@@ -243,7 +243,6 @@ export interface WorkflowSchedule {
 export function workflowSchedule(document: unknown): WorkflowSchedule {
   const workflow = v.parse(WorkflowSchema, document);
   const known = new Set(Object.keys(workflow.jobs));
-  // actionlint refuses a need that names no job, so the model keeps only the needs it can order.
   const declared = Object.entries(workflow.jobs).map(([id, job]) => ({
     id,
     needs: (job.needs === undefined ? [] : [job.needs].flat()).filter((need) =>
