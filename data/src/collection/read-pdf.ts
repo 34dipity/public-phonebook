@@ -1,7 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import * as v from "valibot";
 import type { SourceTable } from "./read-tables.ts";
 
+const standardFontDataUrl = `${fileURLToPath(
+  new URL("standard_fonts", import.meta.resolve("pdfjs-dist/package.json")),
+)}/`;
 const maximumPdfPages = 1000;
 const sameLineTolerance = 2;
 const horizontalCoordinate = 4;
@@ -21,6 +25,7 @@ export async function readPdfTables(
     throw new Error("PDF record markers require reviewed column boundaries");
   const task = getDocument({
     data: new Uint8Array(bytes),
+    standardFontDataUrl,
     useSystemFonts: false,
     disableFontFace: true,
   });
