@@ -1,5 +1,12 @@
+import assert from "node:assert/strict";
 import { readPdfTables } from "@public-phonebook/data/collection/read-pdf";
-import { describe, expect, it } from "vitest";
+import { expect } from "vitest";
+
+type RegisterTest = (name: string, body: () => void | Promise<void>) => unknown;
+const { describe, it }: Record<"describe" | "it", RegisterTest> = process.env
+  .VITEST
+  ? await import("vitest")
+  : await import("node:test");
 
 function directoryPdf(
   rotation: number,
@@ -28,6 +35,24 @@ function directoryPdf(
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`;
   return new TextEncoder().encode(pdf);
 }
+
+it("reads PDF directory rows with packaged fonts", async () => {
+  const warnings: string[] = [];
+  const warn = console.warn;
+  try {
+    console.warn = (message: unknown): void => {
+      warnings.push(String(message));
+    };
+    const tables = await readPdfTables(directoryPdf(0), [0, 150]);
+    assert.deepEqual(tables[0]?.rows, [
+      ["03-1234-5678", ""],
+      ["Office", ""],
+    ]);
+    assert.deepEqual(warnings, []);
+  } finally {
+    console.warn = warn;
+  }
+});
 
 describe("published PDF directory coordinates", () => {
   it("keeps tall records in text order without assigning a voice field to the next office", async () => {

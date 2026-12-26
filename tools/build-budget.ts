@@ -38,9 +38,14 @@ const RuntimePrivacySchema = v.object({
 export const buildBudgets = {
   workerCompressedBytes: 1024 * bytesPerKibibyte,
   searchWorkerBytes: 72 * bytesPerKibibyte,
+  clientChunkBytes: 500_000,
 } as const;
 
-const budgetNames = ["workerCompressedBytes", "searchWorkerBytes"] as const;
+const budgetNames = [
+  "workerCompressedBytes",
+  "searchWorkerBytes",
+  "clientChunkBytes",
+] as const;
 
 export type BuildSizes = Record<(typeof budgetNames)[number], number>;
 
@@ -61,7 +66,7 @@ async function files(directory: string): Promise<string[]> {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-/** Measures the gzip size of the Worker's modules and the raw size of the search Worker script. */
+/** Measures compressed Worker modules, the search script, and the largest browser script. */
 export async function measureBuild(root = "."): Promise<BuildSizes> {
   const configuration: unknown = JSON.parse(
     await readFile(join(root, buildOutput, "worker.config.json"), "utf8"),
@@ -75,9 +80,11 @@ export async function measureBuild(root = "."): Promise<BuildSizes> {
     if ([".js", ".mjs"].includes(extname(path)))
       workerCompressedBytes += gzipSync(await readFile(path)).byteLength;
   const assets = await files(join(root, buildOutput, "assets"));
+  let clientChunkBytes = 0;
   for (const path of assets) {
     if (![".js", ".mjs"].includes(extname(path))) continue;
-    const source = await readFile(path, "utf8");
+    const source = await readFile(path);
+    clientChunkBytes = Math.max(clientChunkBytes, source.byteLength);
     if (
       path.includes("/forgiving-search-loader-") ||
       source.includes("Invalid packed ranking format metadata")
@@ -92,6 +99,7 @@ export async function measureBuild(root = "."): Promise<BuildSizes> {
     throw new Error("The build must emit exactly one search Worker script");
   return {
     workerCompressedBytes,
+    clientChunkBytes,
     searchWorkerBytes: (await readFile(chunk)).byteLength,
   };
 }

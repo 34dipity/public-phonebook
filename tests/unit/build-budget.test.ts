@@ -119,16 +119,19 @@ describe("build budget", () => {
     await expect(measureBuild(root)).rejects.toThrow(/forgiving search/u);
   });
 
-  it("measures compressed Worker modules and the search Worker script", async () => {
+  it("measures Worker modules and the largest browser script in bytes", async () => {
     const root = await build({
       "bundle/index.js": "export default {};\n".repeat(50),
       "bundle/assets/chunk.js": "export const value = 1;\n",
       "bundle/assets/chunk.js.map": "x".repeat(100_000),
       "assets/assets/local-search-worker-AbC_1-2.js": "self.onmessage=()=>{};",
       "assets/assets/index-AbC.js": "y".repeat(100_000),
+      "assets/assets/vendor.mjs": "é".repeat(120_000),
+      "assets/assets/vendor.mjs.map": "x".repeat(600_000),
     });
     const sizes = await measureBuild(root);
     expect(sizes.searchWorkerBytes).toBe(22);
+    expect(sizes.clientChunkBytes).toBe(240_000);
     expect(sizes.workerCompressedBytes).toBeGreaterThan(0);
     expect(sizes.workerCompressedBytes).toBeLessThan(200);
     expect(budgetViolations(sizes)).toEqual([]);
@@ -159,6 +162,7 @@ describe("build budget", () => {
       budgetViolations({
         workerCompressedBytes: buildBudgets.workerCompressedBytes + 1,
         searchWorkerBytes: buildBudgets.searchWorkerBytes,
+        clientChunkBytes: buildBudgets.clientChunkBytes,
       }),
     ).toEqual([
       `workerCompressedBytes: ${buildBudgets.workerCompressedBytes + 1} bytes exceeds ${buildBudgets.workerCompressedBytes}`,
