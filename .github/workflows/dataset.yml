@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/toolchain
         with:
-          tools: node just biome actionlint zizmor gitleaks
+          tools: node just biome github:jdx/arbitre zizmor gitleaks
       - run: mise x -- just check
   prepare:
     name: Verify and prepare an immutable database

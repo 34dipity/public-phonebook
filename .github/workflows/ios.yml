@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/toolchain
         with:
-          tools: rust node just biome actionlint zizmor gitleaks github:rustsec/rustsec
+          tools: rust node just biome github:jdx/arbitre zizmor gitleaks github:rustsec/rustsec
       - run: mise x -- just check
       - run: mise x -- just check-rust
   unsigned:

@@ -38,7 +38,9 @@ The build job compiles development and production output, validates production d
 Scope selects Rust checks and Android checks from their actual repository inputs.
 The required Checks summary waits for every job and accepts a skipped Rust job when Scope selected no Rust inputs.
 
-Actionlint checks every workflow.
+Arbitre checks every workflow offline with the default profile.
+It validates the inputs to the candidate workflow at the caller's commit.
+The actionlint configuration supports editors that use the earlier syntax.
 Zizmor runs offline with its pedantic rules.
 The typed workflow policy requires empty workflow permissions, explicit job permissions, allowed actions, and full action commit identifiers.
 Untrusted dispatch values enter scripts through environment variables.

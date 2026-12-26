@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # Lets the dataset job use the read-only observe identity.
-    uses: ./.github/workflows/candidate.yml # zizmor: ignore[self-repository] actionlint 1.7.12 cannot parse a `$/` reusable workflow reference.
+    uses: $/.github/workflows/candidate.yml
   build:
     name: Build the production Worker
     needs: [verify]

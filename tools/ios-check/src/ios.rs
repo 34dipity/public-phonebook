@@ -339,7 +339,7 @@ const SCOPE: [&str; 22] = [
     ".github/workflows/checks.yml",
     ".github/workflows/ios.yml",
     ".github/actions/toolchain",
-    ".github/actionlint.yaml",
+    ".github/arbitre.yaml",
     ".gitignore",
     "package.json",
     "package-lock.json",

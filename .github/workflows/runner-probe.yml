@@ -39,6 +39,7 @@ jobs:
           df -h
       - name: Report the installed Xcode versions and available simulators
         if: runner.os == 'macOS'
+        shell: bash
         run: |
           find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort
           xcode-select --print-path

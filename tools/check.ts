@@ -85,7 +85,7 @@ try {
   if (results.numPassedTests < minimumBehavioralTests)
     throw new Error("The behavioral test inventory is incomplete");
   await timer.time("secrets", scanSecrets);
-  await timer.time("actionlint", () => requireCommand("actionlint", []));
+  await timer.time("arbitre", () => requireCommand("arbitre", ["--no-online"]));
   await timer.time("zizmor", () =>
     requireCommand("zizmor", [
       "--offline",
