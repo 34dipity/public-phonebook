@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { parse } from "yaml";
+import { isMap, isSeq, parse, parseDocument, type YAMLMap } from "yaml";
 import { releaseEnvironments } from "../../tools/workflow-policy.ts";
 import {
   scheduleSpecifications,
@@ -11,6 +11,37 @@ const test: (name: string, body: () => Promise<void>) => unknown = process.env
   .VITEST
   ? (await import("vitest")).test
   : (await import("node:test")).test;
+
+test("version proposals and credential checks use the same GitHub App client ID", async () => {
+  const client = "${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}";
+  const key = "${{ steps.doppler.outputs.RELEASE_PLEASE_APP_PRIVATE_KEY }}";
+  async function steps(file: string, job: string): Promise<readonly YAMLMap[]> {
+    const source = await readFile(`.github/workflows/${file}.yml`, "utf8");
+    const document = parseDocument(source);
+    assert.deepEqual(document.errors, []);
+    const sequence = document.getIn(["jobs", job, "steps"]);
+    assert.ok(isSeq(sequence));
+    return sequence.items.filter((step) => isMap(step));
+  }
+  const proposal = await steps("versions", "proposal");
+  const token = proposal.find((step) => step.get("id") === "app");
+  assert.ok(token);
+  assert.equal(token.getIn(["with", "client-id"]), client);
+  assert.equal(token.hasIn(["with", "app-id"]), false);
+  assert.equal(token.getIn(["with", "private-key"]), key);
+  assert.equal(token.getIn(["with", "repositories"]), "public-phonebook");
+  assert.notEqual(
+    token.get("uses"),
+    "actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349",
+  );
+
+  const checks = await steps("delivery-credentials", "version");
+  const check = checks.find((step) => step.hasIn(["env", "PRIVATE_KEY"]));
+  assert.ok(check);
+  assert.equal(check.getIn(["env", "APP_CLIENT_ID"]), client);
+  assert.equal(check.getIn(["env", "PRIVATE_KEY"]), key);
+  assert.match(String(check.get("run")), /test -n "\$APP_CLIENT_ID"/u);
+});
 
 test("the app exposes no notification or uptime operation", async () => {
   const workflows = ".github/workflows";
