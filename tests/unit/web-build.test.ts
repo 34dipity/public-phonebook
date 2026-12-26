@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { loadConfigFromFile } from "vite";
+import { budgetViolations, buildBudgets } from "../../tools/build-budget.ts";
 
-const test: (name: string, body: () => Promise<void>) => unknown = process.env
-  .VITEST
-  ? (await import("vitest")).test
-  : (await import("node:test")).test;
+const test: (name: string, body: () => void | Promise<void>) => unknown =
+  process.env.VITEST
+    ? (await import("vitest")).test
+    : (await import("node:test")).test;
 
 test("the browser build groups the React runtime without application modules", async () => {
   const loaded = await loadConfigFromFile(
@@ -25,4 +26,13 @@ test("the browser build groups the React runtime without application modules", a
   assert.doesNotMatch("/web/src/react/index.ts", react.test);
   assert.doesNotMatch("/web/node_modules/react-router/index.js", react.test);
   assert.equal(react.includeDependenciesRecursively, false);
+});
+
+test("the build accepts browser scripts up to 500000 bytes", () => {
+  const limit = { ...buildBudgets, clientChunkBytes: 500_000 };
+  const oversized = { ...buildBudgets, clientChunkBytes: 500_001 };
+  assert.deepEqual(budgetViolations(limit), []);
+  assert.deepEqual(budgetViolations(oversized), [
+    "clientChunkBytes: 500001 bytes exceeds 500000",
+  ]);
 });
