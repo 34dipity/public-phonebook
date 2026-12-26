@@ -66,3 +66,15 @@ export function checkLoopbackDataset(
     request.once("error", reject);
   });
 }
+
+export const previewReady =
+  /"operation":"preview\.ready","spki":"(?<DIAL_PREVIEW_SPKI>[A-Za-z0-9+/]{43}=)"/u;
+
+export function chromiumPreviewArgs(
+  spki = process.env.DIAL_PREVIEW_SPKI,
+): string[] {
+  if (spki === undefined) return [];
+  if (!/^[A-Za-z0-9+/]{43}=$/u.test(spki))
+    throw new Error("Invalid preview certificate fingerprint");
+  return [`--ignore-certificate-errors-spki-list=${spki}`];
+}

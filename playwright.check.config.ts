@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { chromiumPreviewArgs, previewReady } from "./tools/loopback-tls.ts";
 
 const browserWorkers = 2;
 const fixtureOrigin = "https://127.0.0.1:8790";
@@ -23,12 +24,19 @@ export default defineConfig({
     video: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: { args: chromiumPreviewArgs() },
+      },
+    },
+  ],
   webServer: {
-    command: "npm run preview -- --port 8790",
-    url: `${fixtureOrigin}/api/datasets`,
+    command: "npm run preview -- --port 8790 --browser-test",
+    wait: { stdout: previewReady },
     env: { DIAL_LOCAL_STATE: ".local/check-state" },
-    ignoreHTTPSErrors: true,
     reuseExistingServer: false,
     timeout: serverTimeoutMs,
   },

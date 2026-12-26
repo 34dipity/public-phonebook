@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { chromiumPreviewArgs, previewReady } from "./tools/loopback-tls.ts";
 
 const browserWorkers = 2;
 const testPort = Number(process.env.DIAL_TEST_PORT ?? 8787);
@@ -30,7 +31,10 @@ export default defineConfig({
     {
       name: "chromium",
       testIgnore: /api\.spec\.ts/,
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: { args: chromiumPreviewArgs() },
+      },
     },
     {
       name: "firefox",
@@ -50,9 +54,8 @@ export default defineConfig({
     { name: "api", testMatch: /api\.spec\.ts/ },
   ],
   webServer: {
-    command: `npm run preview -- --port ${testPort}`,
-    url: `${testOrigin}/api/datasets`,
-    ignoreHTTPSErrors: true,
+    command: `npm run preview -- --port ${testPort} --browser-test`,
+    wait: { stdout: previewReady },
     reuseExistingServer: false,
     timeout: serverTimeoutMs,
   },

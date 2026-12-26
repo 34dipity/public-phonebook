@@ -58,3 +58,31 @@ test("preview readiness requires the matching certificate and an available datas
     server.close();
   }
 });
+
+test("both browser suites wait for the verified Worker before trusting its public key", async () => {
+  const { loopbackCertificate, chromiumPreviewArgs } = await import(
+    "../../tools/loopback-tls.ts"
+  );
+  const { spki } = loopbackCertificate();
+  const ready = JSON.stringify({ operation: "preview.ready", spki });
+  const configurations = [
+    (await import("../../playwright.check.config.ts")).default,
+    (await import("../../playwright.config.ts")).default,
+  ];
+  for (const config of configurations) {
+    const server = config.webServer;
+    assert.ok(server && !Array.isArray(server));
+    assert.match(server.command, /--browser-test\b/u);
+    assert.equal(server.reuseExistingServer, false);
+    assert.equal(server.url, undefined);
+    const match = server.wait?.stdout;
+    assert.ok(match);
+    assert.equal(match.exec(ready)?.groups?.DIAL_PREVIEW_SPKI, spki);
+    assert.ok(!match.test(ready.replace("preview.ready", "preview.starting")));
+    assert.ok(!match.test(ready.replace(spki, "invalid")));
+  }
+  assert.deepEqual(chromiumPreviewArgs(spki), [
+    `--ignore-certificate-errors-spki-list=${spki}`,
+  ]);
+  assert.throws(() => chromiumPreviewArgs(`${spki},${spki}`));
+});
